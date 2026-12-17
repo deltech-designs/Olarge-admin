@@ -57,7 +57,15 @@ export const useProducts = (initialParams?: ProductQueryParams) => {
       setProducts((prev) => [created, ...prev]);
       return created;
     } catch (err) {
-      const msg = extractErrorMessage(err, "Failed to create product.");
+      const status = typeof err === "object" && err !== null && "response" in err
+        ? (err as { response?: { status?: number } }).response?.status
+        : undefined;
+      const msg = extractErrorMessage(
+        err,
+        status === 413
+          ? "The product image is too large. Please choose a smaller image."
+          : "Failed to create product."
+      );
       setError(msg);
       throw err;
     }
@@ -71,7 +79,15 @@ export const useProducts = (initialParams?: ProductQueryParams) => {
       );
       return updated;
     } catch (err) {
-      const msg = extractErrorMessage(err, "Failed to update product.");
+      const status = typeof err === "object" && err !== null && "response" in err
+        ? (err as { response?: { status?: number } }).response?.status
+        : undefined;
+      const msg = extractErrorMessage(
+        err,
+        status === 413
+          ? "The product image is too large. Please choose a smaller image."
+          : "Failed to update product."
+      );
       setError(msg);
       throw err;
     }

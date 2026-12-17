@@ -74,7 +74,7 @@ export const productService = {
    * POST /products
    */
   async createProduct(dto: CreateProductDto): Promise<Product> {
-    const response = await api.post("/products", dto);
+    const response = await api.post("/products", toProductFormData(dto));
     const resData = response.data?.data ?? response.data;
     return resData?.product ?? resData;
   },
@@ -84,7 +84,7 @@ export const productService = {
    * PATCH /products/:id
    */
   async updateProduct(id: string, dto: UpdateProductDto): Promise<Product> {
-    const response = await api.patch(`/products/${id}`, dto);
+    const response = await api.patch(`/products/${id}`, toProductFormData(dto));
     const resData = response.data?.data ?? response.data;
     return resData?.product ?? resData;
   },
@@ -97,6 +97,38 @@ export const productService = {
     const response = await api.delete(`/products/${id}`);
     return response.data?.status ?? true;
   },
+};
+
+const toProductFormData = (dto: CreateProductDto | UpdateProductDto): FormData => {
+  const formData = new FormData();
+  const imageValues = Array.isArray(dto.images) ? dto.images : [];
+  const remoteImages: string[] = [];
+
+  Object.entries(dto).forEach(([key, value]) => {
+    if (key === "images" || value === undefined || value === null) return;
+    formData.append(key, String(value));
+  });
+
+  imageValues.forEach((image, index) => {
+    if (!image.startsWith("data:")) {
+      remoteImages.push(image);
+      return;
+    }
+
+    const match = image.match(/^data:([^;]+);base64,(.+)$/);
+    if (!match) return;
+    const [, mimeType, base64] = match;
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let byteIndex = 0; byteIndex < binary.length; byteIndex += 1) {
+      bytes[byteIndex] = binary.charCodeAt(byteIndex);
+    }
+    const extension = mimeType.split("/")[1] || "jpg";
+    formData.append("images", new Blob([bytes], { type: mimeType }), `product-${index}.${extension}`);
+  });
+
+  formData.append("images", JSON.stringify(remoteImages));
+  return formData;
 };
 
 export default productService;

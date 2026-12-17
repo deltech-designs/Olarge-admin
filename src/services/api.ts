@@ -8,15 +8,22 @@ const baseURL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/v1";
 
 export const api = axios.create({
   baseURL,
-  headers: {
-    "Content-Type": "application/json",
-  },
   timeout: 15000,
+  // Let Axios/browser set the multipart boundary for FormData requests.
+  maxContentLength: Infinity,
+  maxBodyLength: Infinity,
 });
 
 // Request Interceptor: Attach JWT Token & x-api-key
 api.interceptors.request.use(
   (config) => {
+    // A manually set JSON content type makes multipart uploads invalid because
+    // it prevents the browser from adding the required boundary parameter.
+    if (typeof FormData !== "undefined" && config.data instanceof FormData && config.headers) {
+      delete config.headers["Content-Type"];
+      delete config.headers["content-type"];
+    }
+
     const token = localStorage.getItem(TOKEN_STORAGE_KEY);
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;

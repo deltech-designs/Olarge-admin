@@ -18,6 +18,9 @@ import SignUp from "./pages/SignUp";
 import VerifyEmail from "./pages/VerifyEmail";
 import ForgotPassword from "./pages/ForgotPassword";
 import RegisterFlow from "./pages/RegisterFlow";
+import BankTransfers from "./pages/BankTransfers";
+import PlatformOperations from "./pages/PlatformOperations";
+import AdminPayments from "./pages/AdminPayments";
 
 const App = () => {
   return (
@@ -46,6 +49,9 @@ const App = () => {
             <Route path="/subscriptions/current" element={<CurrentSubscription />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/orders" element={<OrderHistory />} />
+            <Route path="/payments/transfers" element={<BankTransfers />} />
+            <Route path="/admin/payments" element={<AdminPayments />} />
+            <Route path="/operations" element={<PlatformOperations />} />
           </Route>
         </Route>
 

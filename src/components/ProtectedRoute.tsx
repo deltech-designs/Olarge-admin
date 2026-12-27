@@ -3,7 +3,7 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export const ProtectedRoute: React.FC = () => {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -20,6 +20,11 @@ export const ProtectedRoute: React.FC = () => {
   if (!isAuthenticated) {
     // Preserve intended destination after login
     return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  const isAdmin = ["admin", "superadmin"].includes(user?.role?.toLowerCase() || "");
+  if (!isAdmin) {
+    return <Navigate to="/login?session=admin-required" replace />;
   }
 
   return <Outlet />;
